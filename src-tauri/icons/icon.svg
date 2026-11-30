@@ -13,26 +13,27 @@
       <stop offset="0" stop-color="#3b6cf6"/>
       <stop offset="1" stop-color="#1238c4"/>
     </linearGradient>
+    <g id="wave">
+      <rect x="0" y="-28" width="20" height="56" rx="10"/>
+      <rect x="30" y="-68" width="20" height="136" rx="10"/>
+      <rect x="60" y="-108" width="20" height="216" rx="10"/>
+      <rect x="90" y="-58" width="20" height="116" rx="10"/>
+      <rect x="120" y="-98" width="20" height="196" rx="10"/>
+      <rect x="150" y="-48" width="20" height="96" rx="10"/>
+      <rect x="180" y="-78" width="20" height="156" rx="10"/>
+      <rect x="210" y="-38" width="20" height="76" rx="10"/>
+      <rect x="240" y="-18" width="20" height="36" rx="10"/>
+    </g>
   </defs>
   <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#background)"/>
   <circle cx="420" cy="420" r="250" fill="url(#disc)"/>
   <circle cx="420" cy="420" r="238" fill="none" stroke="#000000" stroke-opacity="0.08" stroke-width="3"/>
   <circle cx="420" cy="420" r="224" fill="none" stroke="#000000" stroke-opacity="0.06" stroke-width="3"/>
-  <circle cx="420" cy="420" r="86" fill="#e6e6e6"/>
-  <circle cx="420" cy="420" r="86" fill="none" stroke="#000000" stroke-opacity="0.1" stroke-width="3"/>
-  <circle cx="420" cy="420" r="30" fill="#1e1e1e"/>
+  <use href="#wave" x="290" y="420" fill="url(#file)"/>
+  <circle cx="420" cy="420" r="62" fill="none" stroke="#000000" stroke-opacity="0.12" stroke-width="3"/>
+  <circle cx="420" cy="420" r="26" fill="#1e1e1e"/>
   <path d="M528 420 H738 L836 518 V800 A40 40 0 0 1 796 840 H528 A40 40 0 0 1 488 800 V460 A40 40 0 0 1 528 420 Z" fill="none" stroke="#1a1a1a" stroke-width="28" stroke-linejoin="round"/>
   <path d="M528 420 H738 L836 518 V800 A40 40 0 0 1 796 840 H528 A40 40 0 0 1 488 800 V460 A40 40 0 0 1 528 420 Z" fill="url(#file)"/>
   <path d="M738 420 V494 A24 24 0 0 0 762 518 H836 Z" fill="#8fb0ff"/>
-  <g fill="#ffffff">
-    <rect x="536" y="642" width="20" height="56" rx="10"/>
-    <rect x="566" y="602" width="20" height="136" rx="10"/>
-    <rect x="596" y="562" width="20" height="216" rx="10"/>
-    <rect x="626" y="612" width="20" height="116" rx="10"/>
-    <rect x="656" y="572" width="20" height="196" rx="10"/>
-    <rect x="686" y="622" width="20" height="96" rx="10"/>
-    <rect x="716" y="592" width="20" height="156" rx="10"/>
-    <rect x="746" y="632" width="20" height="76" rx="10"/>
-    <rect x="776" y="652" width="20" height="36" rx="10"/>
-  </g>
+  <use href="#wave" x="532" y="670" fill="#ffffff"/>
 </svg>
