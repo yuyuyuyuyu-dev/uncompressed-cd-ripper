@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a2a2a"/>
+      <stop offset="1" stop-color="#0a0a0a"/>
+    </linearGradient>
+    <linearGradient id="disc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fafafa"/>
+      <stop offset="0.55" stop-color="#d9d9d9"/>
+      <stop offset="1" stop-color="#9e9e9e"/>
+    </linearGradient>
+    <linearGradient id="file" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b6cf6"/>
+      <stop offset="1" stop-color="#1238c4"/>
+    </linearGradient>
+    <g id="wave">
+      <rect x="0" y="-28" width="20" height="56" rx="10"/>
+      <rect x="30" y="-68" width="20" height="136" rx="10"/>
+      <rect x="60" y="-108" width="20" height="216" rx="10"/>
+      <rect x="90" y="-58" width="20" height="116" rx="10"/>
+      <rect x="120" y="-98" width="20" height="196" rx="10"/>
+      <rect x="150" y="-48" width="20" height="96" rx="10"/>
+      <rect x="180" y="-78" width="20" height="156" rx="10"/>
+      <rect x="210" y="-38" width="20" height="76" rx="10"/>
+      <rect x="240" y="-18" width="20" height="36" rx="10"/>
+    </g>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#background)"/>
+  <circle cx="420" cy="420" r="250" fill="url(#disc)"/>
+  <circle cx="420" cy="420" r="238" fill="none" stroke="#000000" stroke-opacity="0.08" stroke-width="3"/>
+  <circle cx="420" cy="420" r="224" fill="none" stroke="#000000" stroke-opacity="0.06" stroke-width="3"/>
+  <use href="#wave" x="290" y="420" fill="url(#file)"/>
+  <circle cx="420" cy="420" r="62" fill="none" stroke="#000000" stroke-opacity="0.12" stroke-width="3"/>
+  <circle cx="420" cy="420" r="26" fill="#1e1e1e"/>
+  <path d="M528 420 H738 L836 518 V800 A40 40 0 0 1 796 840 H528 A40 40 0 0 1 488 800 V460 A40 40 0 0 1 528 420 Z" fill="none" stroke="#1a1a1a" stroke-width="28" stroke-linejoin="round"/>
+  <path d="M528 420 H738 L836 518 V800 A40 40 0 0 1 796 840 H528 A40 40 0 0 1 488 800 V460 A40 40 0 0 1 528 420 Z" fill="url(#file)"/>
+  <path d="M738 420 V494 A24 24 0 0 0 762 518 H836 Z" fill="#8fb0ff"/>
+  <use href="#wave" x="532" y="670" fill="#ffffff"/>
+</svg>
