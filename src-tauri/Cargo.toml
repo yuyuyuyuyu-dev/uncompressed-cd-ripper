@@ -36,7 +36,7 @@ tauri-plugin-dialog = "2"
 flacenc = "0.5.1"
 tauri-plugin-notification = "2.3.3"
 tauri-plugin-store = "2"
-cdtoc = { version = "0.15", default-features = false, features = ["accuraterip", "musicbrainz"] }
+cdtoc = { version = "0.16", default-features = false, features = ["accuraterip", "musicbrainz"] }
 tauri-plugin-log = "2.9.0"
 log = "0.4.34"
 tauri-plugin-process = "2"
