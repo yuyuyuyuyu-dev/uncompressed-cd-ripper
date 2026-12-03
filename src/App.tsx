@@ -6,6 +6,7 @@ import "./features/language/i18n";
 import { Licenses } from "./features/licenses/Licenses";
 import { Ripper } from "./features/ripping/Ripper";
 import { SelfUpdate } from "./features/self-update/SelfUpdate";
+import { Sponsorship } from "./features/sponsorship/Sponsorship";
 import "./index.css";
 
 function App() {
@@ -47,7 +48,8 @@ function App() {
         {screen === "licenses" && <Licenses />}
       </main>
 
-      <footer className="px-3 pt-[5vh] pb-[2vh] text-center text-muted-foreground text-xs">
+      <footer className="flex flex-col items-center gap-1 px-3 pt-[5vh] pb-[2vh] text-muted-foreground text-xs">
+        <Sponsorship />
         {version}
       </footer>
 

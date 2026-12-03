@@ -68,6 +68,9 @@ export const ja: typeof en = {
     heading: "ライセンス",
     about: "このアプリは以下のライブラリを使用しています。",
   },
+  sponsorship: {
+    label: "開発者を支援する",
+  },
   errorReport: {
     details: "詳細",
     title: "エラーレポートを送信しますか？",
