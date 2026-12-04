@@ -67,7 +67,7 @@ export const en = {
     about: "This app uses the libraries below.",
   },
   sponsorship: {
-    label: "Support the developer",
+    label: "If this app helps you, you can support the developer.",
   },
   errorReport: {
     details: "Details",

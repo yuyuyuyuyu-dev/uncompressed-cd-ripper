@@ -69,7 +69,7 @@ export const ja: typeof en = {
     about: "このアプリは以下のライブラリを使用しています。",
   },
   sponsorship: {
-    label: "開発者を支援する",
+    label: "このアプリが役に立ったら、開発者を支援できます。",
   },
   errorReport: {
     details: "詳細",

@@ -13,19 +13,21 @@ export function Sponsorship() {
   const { t } = useTranslation();
 
   return (
-    <nav aria-labelledby={labelId} className="flex flex-wrap items-center justify-center gap-1">
-      <span id={labelId} className="flex items-center gap-1">
+    <nav aria-labelledby={labelId} className="flex flex-col items-center gap-2">
+      <p id={labelId} className="flex items-center gap-1">
         <Heart aria-hidden className="size-3.5 fill-current text-pink-500" />
         {t("sponsorship.label")}
-      </span>
-      <Button variant="ghost" size="sm" onClick={() => openUrl(GITHUB_SPONSORS)}>
-        GitHub Sponsors
-        <ExternalLink />
-      </Button>
-      <Button variant="ghost" size="sm" onClick={() => openUrl(BUY_ME_A_COFFEE)}>
-        Buy Me a Coffee
-        <ExternalLink />
-      </Button>
+      </p>
+      <div className="flex flex-wrap justify-center gap-2">
+        <Button variant="outline" size="sm" onClick={() => openUrl(GITHUB_SPONSORS)}>
+          GitHub Sponsors
+          <ExternalLink />
+        </Button>
+        <Button variant="outline" size="sm" onClick={() => openUrl(BUY_ME_A_COFFEE)}>
+          Buy Me a Coffee
+          <ExternalLink />
+        </Button>
+      </div>
     </nav>
   );
 }
