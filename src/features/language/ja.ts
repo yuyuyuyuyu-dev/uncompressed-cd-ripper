@@ -21,6 +21,8 @@ export const ja: typeof en = {
     progress: "トラック {{number}} を取り込み中 · {{read}} 回目の読み取り（最大 {{max}} 回）",
     agreement:
       "このトラックを読み取って内容が {{required}} 回一致したら保存します。あと {{remaining}} 回一致する必要があります。",
+    agreementsRequired: "保存に必要な一致回数",
+    readsAllowed: "1 トラックの最大読み取り回数",
     overwrite: {
       title: "上書きしますか？",
       body_one: "このファイルはすでにそのフォルダにあり、取り込むと置き換えられます。",

@@ -100,6 +100,7 @@ fn rip_track(
     destination: String,
     tags: Option<ripping::TrackTags>,
     offset: i32,
+    reading: ripping::SecureReading,
     progress: tauri::ipc::Channel<ripping::TrackProgress>,
 ) -> Result<ripping::Ripped, String> {
     ripping::rip(
@@ -108,6 +109,7 @@ fn rip_track(
         Path::new(&destination),
         tags.as_ref(),
         offset,
+        reading,
         &ripping::Flac,
         &logging::Logger,
         |so_far| {
@@ -142,8 +144,7 @@ fn send_error_report(report: error_report::ErrorReport) -> Result<(), String> {
 
 pub fn builder() -> Builder<tauri::Wry> {
     Builder::new()
-        .constant("AGREEMENTS_REQUIRED", ripping::AGREEMENTS_REQUIRED)
-        .constant("READS_ALLOWED", ripping::READS_ALLOWED)
+        .constant("DEFAULT_SECURE_READING", ripping::SecureReading::default())
         .events(collect_events![watching::DrivesChanged])
         .commands(collect_commands![
             environment,

@@ -10,7 +10,7 @@ use windows::Win32::Devices::Cdrom::{
 
 use super::drive::SAMPLES_PER_SECTOR;
 use super::win32::{Device, Drive};
-use super::{rip, tracks, Flac};
+use super::{rip, tracks, Flac, SecureReading};
 
 const LEAD_IN: i32 = 150;
 const LEAD_OUT: u8 = 0xAA;
@@ -156,6 +156,7 @@ fn ripping_the_last_audio_track_of_a_cd_extra_leaves_out_the_gap_between_the_ses
         &destination,
         None,
         0,
+        SecureReading::default(),
         &Flac,
         &crate::logging::Logger,
         |_| {},

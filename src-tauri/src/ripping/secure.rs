@@ -1,12 +1,44 @@
+use serde::{Deserialize, Serialize};
+use specta::Type;
+
 use super::drive::SAMPLES_PER_SECTOR;
 use super::{Disc, TrackProgress};
 use crate::logging::{self, Happening, Log};
 
 const SECTORS_BETWEEN_REPORTS: usize = 75;
 
-pub const AGREEMENTS_REQUIRED: u8 = 3;
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct SecureReading {
+    pub agreements_required: u8,
+    pub reads_allowed: u8,
+}
 
-pub const READS_ALLOWED: u8 = 10;
+impl Default for SecureReading {
+    fn default() -> Self {
+        Self {
+            agreements_required: 3,
+            reads_allowed: 10,
+        }
+    }
+}
+
+impl SecureReading {
+    fn checked(self) -> Result<Self, String> {
+        if self.agreements_required == 0 {
+            return Err("a track cannot be saved without any reads agreeing on it".to_owned());
+        }
+
+        if self.reads_allowed < self.agreements_required {
+            return Err(format!(
+                "{} reads can never agree {} times",
+                self.reads_allowed, self.agreements_required
+            ));
+        }
+
+        Ok(self)
+    }
+}
 
 struct Candidate {
     samples: Box<[i16]>,
@@ -17,8 +49,8 @@ struct Candidate {
 struct Votes(Vec<Candidate>);
 
 impl Votes {
-    fn count(&mut self, samples: &[i16]) {
-        if self.agreed().is_some() {
+    fn count(&mut self, samples: &[i16], required: u8) {
+        if self.agreed(required).is_some() {
             return;
         }
 
@@ -43,10 +75,10 @@ impl Votes {
             .unwrap_or(0)
     }
 
-    fn agreed(&self) -> Option<&[i16]> {
+    fn agreed(&self, required: u8) -> Option<&[i16]> {
         self.0
             .iter()
-            .find(|candidate| candidate.agreements >= AGREEMENTS_REQUIRED)
+            .find(|candidate| candidate.agreements >= required)
             .map(|candidate| candidate.samples.as_ref())
     }
 }
@@ -55,13 +87,16 @@ pub fn samples(
     disc: &impl Disc,
     number: u8,
     offset: i32,
+    reading: SecureReading,
     log: &impl Log,
     mut progress: impl FnMut(TrackProgress),
 ) -> Result<Vec<i32>, String> {
+    let reading = reading.checked()?;
+    let required = reading.agreements_required;
     let mut sectors: Vec<Votes> = Vec::new();
     let mut matched = 0;
 
-    for read in 1..=READS_ALLOWED {
+    for read in 1..=reading.reads_allowed {
         if read > 1 {
             logging::record(
                 Happening::TrackReadAgain {
@@ -79,7 +114,7 @@ pub fn samples(
                 sectors.push(Votes::default());
             }
 
-            sectors[so_far].count(samples);
+            sectors[so_far].count(samples, required);
             so_far += 1;
 
             if so_far.is_multiple_of(SECTORS_BETWEEN_REPORTS) {
@@ -99,20 +134,20 @@ pub fn samples(
 
         matched = sectors.iter().map(Votes::matches).min().unwrap_or(0);
 
-        if sectors.iter().all(|votes| votes.agreed().is_some()) {
+        if sectors.iter().all(|votes| votes.agreed(required).is_some()) {
             break;
         }
     }
 
-    settled(&sectors, number)
+    settled(&sectors, number, reading)
 }
 
-fn settled(sectors: &[Votes], number: u8) -> Result<Vec<i32>, String> {
+fn settled(sectors: &[Votes], number: u8, reading: SecureReading) -> Result<Vec<i32>, String> {
     let mut samples = Vec::with_capacity(sectors.len() * SAMPLES_PER_SECTOR);
     let mut unreadable = 0;
 
     for votes in sectors {
-        match votes.agreed() {
+        match votes.agreed(reading.agreements_required) {
             Some(agreed) => samples.extend(agreed.iter().copied().map(i32::from)),
             None => unreadable += 1,
         }
@@ -121,8 +156,10 @@ fn settled(sectors: &[Votes], number: u8) -> Result<Vec<i32>, String> {
     if unreadable > 0 {
         return Err(format!(
             "{unreadable} of the {} sectors in track {number} never came back the \
-             same way {AGREEMENTS_REQUIRED} times, over {READS_ALLOWED} reads of the track",
-            sectors.len()
+             same way {} times, over {} reads of the track",
+            sectors.len(),
+            reading.agreements_required,
+            reading.reads_allowed
         ));
     }
 

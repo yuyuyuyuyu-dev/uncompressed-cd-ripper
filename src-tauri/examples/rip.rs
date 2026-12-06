@@ -104,6 +104,7 @@ fn rip(given: &Given, disc: &str, destination: &Path) -> Result<(), String> {
             destination,
             tags.as_ref(),
             given.offset,
+            ripping::SecureReading::default(),
             &ripping::Flac,
             &logging::Logger,
             |_| {},

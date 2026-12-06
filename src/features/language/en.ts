@@ -19,6 +19,8 @@ export const en = {
     progress: "Ripping track {{number}} · read {{read}} (max {{max}})",
     agreement:
       "The track is saved once {{required}} of its reads have matched. {{remaining}} more matches needed.",
+    agreementsRequired: "Matching reads needed to save a track",
+    readsAllowed: "Most reads of a track",
     overwrite: {
       title: "Overwrite?",
       body_one: "This file is already in that folder and ripping would replace it.",

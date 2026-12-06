@@ -1,0 +1,178 @@
+import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
+import { afterEach, expect, test } from "vitest";
+import { page } from "vitest/browser";
+import { cleanup, render } from "vitest-browser-react";
+import type { SecureReading } from "@/bindings";
+import { Ripper } from "./Ripper";
+import "@/index.css";
+
+const DRIVE = "/dev/disk4";
+const FOLDER = "/Users/someone/Music";
+const DRIVE_NAME = "MARINA BLUE  CD-RW MB-1";
+const SETTINGS = 1;
+
+function mockBackend({ saved = {} }: { saved?: Record<string, unknown> }) {
+  const stored = new Map(Object.entries(saved));
+  const readingsAskedFor: SecureReading[] = [];
+
+  mockIPC(
+    (command, payload) => {
+      if (command === "drives") {
+        return [DRIVE];
+      }
+      if (command === "drive_name") {
+        return DRIVE_NAME;
+      }
+      if (command === "plugin:store|load") {
+        return SETTINGS;
+      }
+      if (command === "plugin:store|get") {
+        const { key } = payload as { key: string };
+
+        return [stored.get(key) ?? null, stored.has(key)];
+      }
+      if (command === "plugin:store|set") {
+        const { key, value } = payload as { key: string; value: unknown };
+
+        stored.set(key, value);
+
+        return null;
+      }
+      if (command === "plugin:store|save") {
+        return null;
+      }
+      if (command === "tracks") {
+        return [{ number: 1, sectors: 7500 }];
+      }
+      if (command === "plugin:dialog|open") {
+        return FOLDER;
+      }
+      if (command === "already_there") {
+        return [];
+      }
+      if (command === "rip_track") {
+        const { reading } = payload as { reading: SecureReading };
+
+        readingsAskedFor.push(reading);
+
+        return { file: `${FOLDER}/01.flac`, checksums: { v1: 0, v2: 0 } };
+      }
+      if (command === "plugin:notification|is_permission_granted") {
+        return true;
+      }
+      if (command === "plugin:notification|notify") {
+        return null;
+      }
+      throw new Error(`the test did not expect ${command}`);
+    },
+    { shouldMockEvents: true },
+  );
+
+  return { stored, readingsAskedFor };
+}
+
+async function ripTheDisc() {
+  await page.getByRole("button", { name: "Choose where to save" }).click();
+  await expect.element(page.getByText(FOLDER)).toBeVisible();
+  await page.getByRole("button", { name: "Start ripping", exact: true }).click();
+}
+
+afterEach(async () => {
+  await cleanup();
+  clearMocks();
+});
+
+test("should rip with three matching reads out of ten when nothing has been chosen", async () => {
+  // Arrange
+  const { readingsAskedFor } = mockBackend({});
+  await render(<Ripper />);
+
+  // Act
+  await ripTheDisc();
+
+  // Assert
+  await expect.poll(() => readingsAskedFor).toEqual([{ agreementsRequired: 3, readsAllowed: 10 }]);
+});
+
+test("should rip with the counts that were typed in", async () => {
+  // Arrange
+  const { readingsAskedFor } = mockBackend({});
+  await render(<Ripper />);
+
+  // Act
+  await page.getByLabelText("Matching reads needed to save a track").fill("5");
+  await page.getByLabelText("Most reads of a track").fill("20");
+  await ripTheDisc();
+
+  // Assert
+  await expect.poll(() => readingsAskedFor).toEqual([{ agreementsRequired: 5, readsAllowed: 20 }]);
+});
+
+test("should save the counts that were typed in", async () => {
+  // Arrange
+  const { stored } = mockBackend({});
+  await render(<Ripper />);
+
+  // Act
+  await page.getByLabelText("Matching reads needed to save a track").fill("4");
+  await page.getByLabelText("Most reads of a track").fill("16");
+  await page.getByLabelText("Matching reads needed to save a track").click();
+
+  // Assert
+  await expect.poll(() => stored.get("agreements-required")).toBe(4);
+  await expect.poll(() => stored.get("reads-allowed")).toBe(16);
+});
+
+test("should rip with the counts saved last time", async () => {
+  // Arrange
+  const { readingsAskedFor } = mockBackend({
+    saved: { "agreements-required": 2, "reads-allowed": 6 },
+  });
+  await render(<Ripper />);
+  await expect.element(page.getByLabelText("Most reads of a track")).toHaveValue(6);
+
+  // Act
+  await ripTheDisc();
+
+  // Assert
+  await expect.poll(() => readingsAskedFor).toEqual([{ agreementsRequired: 2, readsAllowed: 6 }]);
+});
+
+test("should raise the most reads to the matching reads needed when more matches are needed than reads allowed", async () => {
+  // Arrange
+  mockBackend({});
+  await render(<Ripper />);
+
+  // Act
+  await page.getByLabelText("Matching reads needed to save a track").fill("12");
+  await page.getByLabelText("Most reads of a track").click();
+
+  // Assert
+  await expect.element(page.getByLabelText("Most reads of a track")).toHaveValue(12);
+});
+
+test("should lower the matching reads needed to the most reads when fewer reads are allowed than matches needed", async () => {
+  // Arrange
+  mockBackend({});
+  await render(<Ripper />);
+
+  // Act
+  await page.getByLabelText("Most reads of a track").fill("2");
+  await page.getByLabelText("Matching reads needed to save a track").click();
+
+  // Assert
+  await expect.element(page.getByLabelText("Matching reads needed to save a track")).toHaveValue(2);
+});
+
+test("should put back the last count when the field is left with something that is not a whole number", async () => {
+  // Arrange
+  mockBackend({});
+  await render(<Ripper />);
+
+  // Act
+  await page.getByLabelText("Most reads of a track").fill("");
+  await page.getByLabelText("Matching reads needed to save a track").click();
+
+  // Assert
+  await expect.element(page.getByLabelText("Most reads of a track")).toHaveValue(10);
+});
