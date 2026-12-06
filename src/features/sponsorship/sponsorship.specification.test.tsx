@@ -51,7 +51,8 @@ test("should open GitHub Sponsors in the browser", async () => {
   await render(<App />);
 
   // Act
-  await page.getByRole("button", { name: "GitHub Sponsors" }).click();
+  await page.getByRole("button", { name: "Support development" }).click();
+  await page.getByRole("menuitem", { name: "GitHub Sponsors" }).click();
 
   // Assert
   await expect.poll(() => openedUrls).toEqual(["https://github.com/sponsors/yuyuyuyuyu-dev"]);
@@ -63,7 +64,8 @@ test("should open Buy Me a Coffee in the browser", async () => {
   await render(<App />);
 
   // Act
-  await page.getByRole("button", { name: "Buy Me a Coffee" }).click();
+  await page.getByRole("button", { name: "Support development" }).click();
+  await page.getByRole("menuitem", { name: "Buy Me a Coffee" }).click();
 
   // Assert
   await expect.poll(() => openedUrls).toEqual(["https://buymeacoffee.com/yuyuyuyuyu_dev"]);

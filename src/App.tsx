@@ -1,4 +1,5 @@
 import { getVersion } from "@tauri-apps/api/app";
+import { Scale } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "./components/ui/button";
@@ -31,13 +32,7 @@ function App() {
 
         <h1 className="font-semibold text-sm">Uncompressed CD Ripper</h1>
 
-        <div className="flex flex-1 justify-end">
-          {screen === "ripping" && (
-            <Button variant="ghost" size="sm" onClick={() => setScreen("licenses")}>
-              {t("app.licenses")}
-            </Button>
-          )}
-        </div>
+        <div className="flex-1" />
       </header>
 
       <main className="flex flex-1 flex-col items-center gap-4 pt-[10vh] text-center">
@@ -48,9 +43,23 @@ function App() {
         {screen === "licenses" && <Licenses />}
       </main>
 
-      <footer className="flex flex-col items-center gap-1 px-3 pt-[5vh] pb-[2vh] text-muted-foreground text-xs">
-        <Sponsorship />
-        {version}
+      <footer className="flex items-center justify-between gap-2 px-3 pt-6 pb-2 text-muted-foreground text-xs">
+        <span className="pl-2">{version}</span>
+
+        <div className="flex items-center gap-0.5">
+          {screen === "ripping" && (
+            <Button
+              variant="ghost"
+              size="xs"
+              className="text-muted-foreground"
+              onClick={() => setScreen("licenses")}
+            >
+              <Scale aria-hidden />
+              {t("app.licenses")}
+            </Button>
+          )}
+          <Sponsorship />
+        </div>
       </footer>
 
       <SelfUpdate />

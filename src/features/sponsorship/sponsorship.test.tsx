@@ -10,6 +10,8 @@ const SETTINGS = 1;
 
 const SUPPORT_SENTENCE = "If this app helps you, you can support the developer.";
 
+const SUPPORT_MENU = "Support development";
+
 function mockBackend() {
   mockIPC(
     (command) => {
@@ -39,7 +41,7 @@ afterEach(async () => {
   clearMocks();
 });
 
-test("should group the links under the support sentence", async () => {
+test("should place the licenses button beside the support menu in the footer", async () => {
   // Arrange
   mockBackend();
 
@@ -47,21 +49,36 @@ test("should group the links under the support sentence", async () => {
   await render(<App />);
 
   // Assert
-  const support = page.getByRole("navigation", { name: SUPPORT_SENTENCE });
-  await expect.element(support.getByRole("button", { name: "GitHub Sponsors" })).toBeVisible();
-  await expect.element(support.getByRole("button", { name: "Buy Me a Coffee" })).toBeVisible();
+  const footer = page.getByRole("contentinfo");
+  await expect.element(footer.getByRole("button", { name: "Licenses" })).toBeVisible();
+  await expect.element(footer.getByRole("button", { name: SUPPORT_MENU })).toBeVisible();
 });
 
-test("should keep the links on the licenses screen", async () => {
+test("should list the links under the support sentence in the menu", async () => {
   // Arrange
   mockBackend();
   await render(<App />);
 
   // Act
-  await page.getByRole("button", { name: "Licenses" }).click();
+  await page.getByRole("button", { name: SUPPORT_MENU }).click();
 
   // Assert
-  const support = page.getByRole("navigation", { name: SUPPORT_SENTENCE });
-  await expect.element(support.getByRole("button", { name: "GitHub Sponsors" })).toBeVisible();
-  await expect.element(support.getByRole("button", { name: "Buy Me a Coffee" })).toBeVisible();
+  const support = page.getByRole("group", { name: SUPPORT_SENTENCE });
+  await expect.element(support.getByRole("menuitem", { name: "GitHub Sponsors" })).toBeVisible();
+  await expect.element(support.getByRole("menuitem", { name: "Buy Me a Coffee" })).toBeVisible();
+});
+
+test("should keep the support menu on the licenses screen", async () => {
+  // Arrange
+  mockBackend();
+  await render(<App />);
+  await page.getByRole("button", { name: "Licenses" }).click();
+
+  // Act
+  await page.getByRole("button", { name: SUPPORT_MENU }).click();
+
+  // Assert
+  const support = page.getByRole("group", { name: SUPPORT_SENTENCE });
+  await expect.element(support.getByRole("menuitem", { name: "GitHub Sponsors" })).toBeVisible();
+  await expect.element(support.getByRole("menuitem", { name: "Buy Me a Coffee" })).toBeVisible();
 });
