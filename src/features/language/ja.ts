@@ -4,7 +4,7 @@ export const ja: typeof en = {
   cancel: "キャンセル",
   app: {
     back: "戻る",
-    licenses: "License",
+    licenses: "ライセンス",
   },
   ripping: {
     notification: {
@@ -69,6 +69,7 @@ export const ja: typeof en = {
     about: "このアプリは以下のライブラリを使用しています。",
   },
   sponsorship: {
+    menu: "開発を支援",
     label: "このアプリが役に立ったら、開発者を支援できます。",
   },
   errorReport: {
