@@ -26,3 +26,18 @@ export async function saveSecureReading(reading: SecureReading) {
   await settings.set(READS_ALLOWED, reading.readsAllowed);
   await settings.save();
 }
+
+const SECURE_RIP = "secure-rip";
+
+export async function savedSecureRip() {
+  const settings = await load(SETTINGS);
+
+  return (await settings.get<boolean>(SECURE_RIP)) ?? true;
+}
+
+export async function saveSecureRip(secureRip: boolean) {
+  const settings = await load(SETTINGS);
+
+  await settings.set(SECURE_RIP, secureRip);
+  await settings.save();
+}

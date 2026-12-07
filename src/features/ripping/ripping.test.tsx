@@ -13,7 +13,7 @@ const SETTINGS = 1;
 
 function mockBackend({ saved = {} }: { saved?: Record<string, unknown> }) {
   const stored = new Map(Object.entries(saved));
-  const readingsAskedFor: SecureReading[] = [];
+  const readingsAskedFor: (SecureReading | null)[] = [];
 
   mockIPC(
     (command, payload) => {
@@ -51,9 +51,9 @@ function mockBackend({ saved = {} }: { saved?: Record<string, unknown> }) {
         return [];
       }
       if (command === "rip_track") {
-        const { reading } = payload as { reading: SecureReading };
+        const { secureReading } = payload as { secureReading: SecureReading | null };
 
-        readingsAskedFor.push(reading);
+        readingsAskedFor.push(secureReading);
 
         return { file: `${FOLDER}/01.flac`, checksums: { v1: 0, v2: 0 } };
       }
@@ -175,4 +175,67 @@ test("should put back the last count when the field is left with something that 
 
   // Assert
   await expect.element(page.getByLabelText("Most reads of a track")).toHaveValue(10);
+});
+
+test("should rip each track with a single read when secure rip is turned off", async () => {
+  // Arrange
+  const { readingsAskedFor } = mockBackend({});
+  await render(<Ripper />);
+
+  // Act
+  await page.getByRole("switch", { name: "Secure rip" }).click();
+  await ripTheDisc();
+
+  // Assert
+  await expect.poll(() => readingsAskedFor).toEqual([null]);
+});
+
+test("should save that secure rip was turned off", async () => {
+  // Arrange
+  const { stored } = mockBackend({});
+  await render(<Ripper />);
+
+  // Act
+  await page.getByRole("switch", { name: "Secure rip" }).click();
+
+  // Assert
+  await expect.poll(() => stored.get("secure-rip")).toBe(false);
+});
+
+test("should rip each track with a single read when secure rip was turned off last time", async () => {
+  // Arrange
+  const { readingsAskedFor } = mockBackend({ saved: { "secure-rip": false } });
+  await render(<Ripper />);
+  await expect.element(page.getByRole("switch", { name: "Secure rip" })).not.toBeChecked();
+
+  // Act
+  await ripTheDisc();
+
+  // Assert
+  await expect.poll(() => readingsAskedFor).toEqual([null]);
+});
+
+test("should hide the counts while secure rip is off", async () => {
+  // Arrange
+  mockBackend({});
+  await render(<Ripper />);
+
+  // Act
+  await page.getByRole("switch", { name: "Secure rip" }).click();
+
+  // Assert
+  await expect.element(page.getByLabelText("Most reads of a track")).not.toBeInTheDocument();
+});
+
+test("should explain secure rip beside its switch", async () => {
+  // Arrange
+  mockBackend({});
+
+  // Act
+  await render(<Ripper />);
+
+  // Assert
+  await expect
+    .element(page.getByRole("switch", { name: "Secure rip" }))
+    .toHaveAccessibleDescription(/reads each track several times/);
 });

@@ -79,9 +79,19 @@ function mockBackend({ tracks, confidences = [] }: { tracks: number[]; confidenc
 }
 
 async function turnTheCheckOn() {
-  await page.getByRole("switch").click();
+  await page
+    .getByRole("switch", {
+      name: "Check the ripped data against results other people submitted (AccurateRip)",
+    })
+    .click();
   await page.getByRole("button", { name: "Turn it on" }).click();
-  await expect.element(page.getByRole("switch")).toBeChecked();
+  await expect
+    .element(
+      page.getByRole("switch", {
+        name: "Check the ripped data against results other people submitted (AccurateRip)",
+      }),
+    )
+    .toBeChecked();
 }
 
 async function chooseAFolderAndRip() {
@@ -124,7 +134,13 @@ test("should send no disc id to AccurateRip when the check is off", async () => 
   const { called, ripped } = mockBackend({ tracks });
 
   await render(<App />);
-  await expect.element(page.getByRole("switch")).not.toBeChecked();
+  await expect
+    .element(
+      page.getByRole("switch", {
+        name: "Check the ripped data against results other people submitted (AccurateRip)",
+      }),
+    )
+    .not.toBeChecked();
 
   // Act
   await chooseAFolderAndRip();

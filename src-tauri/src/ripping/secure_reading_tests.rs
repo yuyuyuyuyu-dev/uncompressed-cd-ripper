@@ -77,7 +77,7 @@ impl Encoder for FakeEncoder {
 fn rip_with(
     disc: &FakeDisc,
     encoder: &FakeEncoder,
-    reading: SecureReading,
+    reading: Option<SecureReading>,
 ) -> Result<Ripped, String> {
     rip(
         disc,
@@ -108,10 +108,10 @@ fn should_write_the_samples_as_soon_as_the_chosen_number_of_reads_agree() {
     rip_with(
         &disc,
         &encoder,
-        SecureReading {
+        Some(SecureReading {
             agreements_required: 2,
             reads_allowed: 10,
-        },
+        }),
     )
     .expect("the fake disc answers");
 
@@ -133,10 +133,10 @@ fn should_give_up_after_the_chosen_number_of_reads() {
     let ripped = rip_with(
         &disc,
         &encoder,
-        SecureReading {
+        Some(SecureReading {
             agreements_required: 2,
             reads_allowed: 4,
-        },
+        }),
     );
 
     // Assert
@@ -158,10 +158,10 @@ fn should_refuse_to_read_when_fewer_reads_are_allowed_than_have_to_agree() {
     let ripped = rip_with(
         &disc,
         &encoder,
-        SecureReading {
+        Some(SecureReading {
             agreements_required: 5,
             reads_allowed: 4,
-        },
+        }),
     );
 
     // Assert
@@ -179,13 +179,31 @@ fn should_refuse_to_read_when_no_reads_have_to_agree() {
     let ripped = rip_with(
         &disc,
         &encoder,
-        SecureReading {
+        Some(SecureReading {
             agreements_required: 0,
             reads_allowed: 4,
-        },
+        }),
     );
 
     // Assert
     assert!(ripped.is_err());
     assert_eq!(disc.reads.get(), 0);
+}
+
+#[test]
+fn should_write_the_first_read_when_secure_reading_is_off() {
+    // Arrange
+    let first = reading(1000);
+    let disc = FakeDisc::holding(vec![first.clone(), reading(-1), reading(-2)]);
+    let encoder = FakeEncoder::default();
+
+    // Act
+    rip_with(&disc, &encoder, None).expect("the fake disc answers");
+
+    // Assert
+    assert_eq!(disc.reads.get(), 1);
+    assert_eq!(
+        encoder.written.into_inner(),
+        Some(first.iter().copied().map(i32::from).collect())
+    );
 }

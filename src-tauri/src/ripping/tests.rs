@@ -156,7 +156,7 @@ fn ripping_the_last_audio_track_of_a_cd_extra_leaves_out_the_gap_between_the_ses
         &destination,
         None,
         0,
-        SecureReading::default(),
+        Some(SecureReading::default()),
         &Flac,
         &crate::logging::Logger,
         |_| {},

@@ -235,7 +235,7 @@ pub fn rip(
     destination: &Path,
     tags: Option<&TrackTags>,
     offset: i32,
-    reading: SecureReading,
+    secure_reading: Option<SecureReading>,
     encoder: &impl Encoder,
     log: &impl Log,
     progress: impl FnMut(TrackProgress),
@@ -248,6 +248,7 @@ pub fn rip(
 
     logging::record(Happening::TrackRipStarted { track: number }, log);
 
+    let reading = secure_reading.unwrap_or(SecureReading::SINGLE_READ);
     let samples = secure::samples(disc, number, offset, reading, log, progress)?;
     let checksums = verification::checksums(&samples, position);
     let file = store(&samples, number, destination, tags, encoder)?;

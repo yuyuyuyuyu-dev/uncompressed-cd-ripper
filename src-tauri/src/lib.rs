@@ -100,7 +100,7 @@ fn rip_track(
     destination: String,
     tags: Option<ripping::TrackTags>,
     offset: i32,
-    reading: ripping::SecureReading,
+    secure_reading: Option<ripping::SecureReading>,
     progress: tauri::ipc::Channel<ripping::TrackProgress>,
 ) -> Result<ripping::Ripped, String> {
     ripping::rip(
@@ -109,7 +109,7 @@ fn rip_track(
         Path::new(&destination),
         tags.as_ref(),
         offset,
-        reading,
+        secure_reading,
         &ripping::Flac,
         &logging::Logger,
         |so_far| {

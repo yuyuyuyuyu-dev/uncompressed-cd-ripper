@@ -78,7 +78,7 @@ fn should_record_a_log_of_what_happened() {
         Path::new("wherever"),
         None,
         0,
-        ripping::SecureReading::default(),
+        Some(ripping::SecureReading::default()),
         &FakeEncoder,
         &log,
         |_| {},

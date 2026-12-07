@@ -24,6 +24,11 @@ impl Default for SecureReading {
 }
 
 impl SecureReading {
+    pub const SINGLE_READ: Self = Self {
+        agreements_required: 1,
+        reads_allowed: 1,
+    };
+
     fn checked(self) -> Result<Self, String> {
         if self.agreements_required == 0 {
             return Err("a track cannot be saved without any reads agreeing on it".to_owned());
