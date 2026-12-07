@@ -227,7 +227,7 @@ test("should hide the counts while secure rip is off", async () => {
   await expect.element(page.getByLabelText("Most reads of a track")).not.toBeInTheDocument();
 });
 
-test("should explain secure rip beside its switch", async () => {
+test("should not show the explanation of secure rip until it is asked for", async () => {
   // Arrange
   mockBackend({});
 
@@ -235,7 +235,18 @@ test("should explain secure rip beside its switch", async () => {
   await render(<Ripper />);
 
   // Assert
-  await expect
-    .element(page.getByRole("switch", { name: "Secure rip" }))
-    .toHaveAccessibleDescription(/reads each track several times/);
+  await expect.element(page.getByRole("switch", { name: "Secure rip" })).toBeVisible();
+  await expect.element(page.getByText(/reads each track several times/)).not.toBeInTheDocument();
+});
+
+test("should explain secure rip while the pointer is over its information icon", async () => {
+  // Arrange
+  mockBackend({});
+  await render(<Ripper />);
+
+  // Act
+  await page.getByRole("button", { name: "About secure rip" }).hover();
+
+  // Assert
+  await expect.element(page.getByText(/reads each track several times/)).toBeVisible();
 });

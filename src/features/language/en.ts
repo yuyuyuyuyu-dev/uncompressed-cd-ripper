@@ -22,6 +22,7 @@ export const en = {
       "The track is saved once {{required}} of its reads have matched. {{remaining}} more matches needed.",
     secureRip: {
       label: "Secure rip",
+      about: "About secure rip",
       explanation:
         "A scratch or smudge on a CD can make the drive return different data each time it reads the same spot.\nSecure rip reads each track several times, and saves it only once every part of it has come back the same the number of times set below. This keeps read errors out of the files.\nA track that does not reach that within the most reads allowed is not saved, and an error is shown.\nSince every track is read at least as many times as the matching reads needed, ripping takes at least that many times longer.\nTurned off, each track is read once and saved as it is. That is faster, but a read error goes unnoticed.",
     },
