@@ -1,6 +1,6 @@
 import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
 import { afterEach, expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { cleanup, render } from "vitest-browser-react";
 import type { SecureReading } from "@/bindings";
 import { Ripper } from "./Ripper";
@@ -151,7 +151,7 @@ test("should raise the most reads to the matching reads needed when more matches
   await expect.element(page.getByLabelText("Most reads of a track")).toHaveValue(12);
 });
 
-test("should lower the matching reads needed to the most reads when fewer reads are allowed than matches needed", async () => {
+test("should stop the most reads at the matching reads needed when fewer are typed in", async () => {
   // Arrange
   mockBackend({});
   await render(<Ripper />);
@@ -161,7 +161,23 @@ test("should lower the matching reads needed to the most reads when fewer reads 
   await page.getByLabelText("Matching reads needed to save a track").click();
 
   // Assert
-  await expect.element(page.getByLabelText("Matching reads needed to save a track")).toHaveValue(2);
+  await expect.element(page.getByLabelText("Most reads of a track")).toHaveValue(3);
+  await expect.element(page.getByLabelText("Matching reads needed to save a track")).toHaveValue(3);
+});
+
+test("should not step the most reads below the matching reads needed", async () => {
+  // Arrange
+  mockBackend({});
+  await render(<Ripper />);
+  await page.getByLabelText("Most reads of a track").fill("3");
+  await page.getByLabelText("Matching reads needed to save a track").click();
+  await expect.element(page.getByLabelText("Most reads of a track")).toHaveValue(3);
+
+  // Act
+  await userEvent.keyboard("{Tab}{ArrowDown}");
+
+  // Assert
+  await expect.element(page.getByLabelText("Most reads of a track")).toHaveValue(3);
 });
 
 test("should put back the last count when the field is left with something that is not a whole number", async () => {

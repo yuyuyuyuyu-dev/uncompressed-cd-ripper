@@ -68,11 +68,11 @@ export function SecureReadingCounts({ reading, onReading, disabled }: Props) {
   };
 
   const settleReads = () => {
-    const readsAllowed = wholeNumberIn(typedReads) ?? reading.readsAllowed;
+    const typed = wholeNumberIn(typedReads) ?? reading.readsAllowed;
 
     settle({
-      agreementsRequired: Math.min(reading.agreementsRequired, readsAllowed),
-      readsAllowed,
+      agreementsRequired: reading.agreementsRequired,
+      readsAllowed: Math.max(typed, reading.agreementsRequired),
     });
   };
 
@@ -105,7 +105,7 @@ export function SecureReadingCounts({ reading, onReading, disabled }: Props) {
           className="w-20"
           type="number"
           inputMode="numeric"
-          min={FEWEST}
+          min={reading.agreementsRequired}
           max={MOST}
           value={typedReads}
           onChange={(event) => setTypedReads(event.target.value)}
