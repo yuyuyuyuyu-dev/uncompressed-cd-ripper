@@ -19,7 +19,7 @@ mod win32;
 
 pub use drive::{Drive, Hardware, ReportedTrack};
 pub use flac::Flac;
-pub use secure::{AGREEMENTS_REQUIRED, READS_ALLOWED};
+pub use secure::SecureReading;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -235,6 +235,7 @@ pub fn rip(
     destination: &Path,
     tags: Option<&TrackTags>,
     offset: i32,
+    secure_reading: Option<SecureReading>,
     encoder: &impl Encoder,
     log: &impl Log,
     progress: impl FnMut(TrackProgress),
@@ -247,7 +248,8 @@ pub fn rip(
 
     logging::record(Happening::TrackRipStarted { track: number }, log);
 
-    let samples = secure::samples(disc, number, offset, log, progress)?;
+    let reading = secure_reading.unwrap_or(SecureReading::SINGLE_READ);
+    let samples = secure::samples(disc, number, offset, reading, log, progress)?;
     let checksums = verification::checksums(&samples, position);
     let file = store(&samples, number, destination, tags, encoder)?;
 
@@ -285,6 +287,8 @@ fn store(
     Ok(file)
 }
 
+#[cfg(test)]
+mod secure_reading_tests;
 #[cfg(test)]
 mod specification;
 #[cfg(all(test, windows))]
