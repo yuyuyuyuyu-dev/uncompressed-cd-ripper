@@ -28,6 +28,7 @@ export const en = {
     },
     agreementsRequired: "Matching reads needed to save a track",
     readsAllowed: "Most reads of a track",
+    resetSecureReading: "Reset to defaults",
     overwrite: {
       title: "Overwrite?",
       body_one: "This file is already in that folder and ripping would replace it.",

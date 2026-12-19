@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { SecureReading } from "@/bindings";
+import { DEFAULT_SECURE_READING, type SecureReading } from "@/bindings";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import "../language/i18n";
 import { saveSecureReading, savedSecureReading } from "./settings";
@@ -76,6 +77,10 @@ export function SecureReadingCounts({ reading, onReading, disabled }: Props) {
     });
   };
 
+  const showingDefaults =
+    typedAgreements === String(DEFAULT_SECURE_READING.agreementsRequired) &&
+    typedReads === String(DEFAULT_SECURE_READING.readsAllowed);
+
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
       <div className="flex items-center gap-2">
@@ -113,6 +118,15 @@ export function SecureReadingCounts({ reading, onReading, disabled }: Props) {
           disabled={disabled}
         />
       </div>
+
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => settle(DEFAULT_SECURE_READING)}
+        disabled={disabled || showingDefaults}
+      >
+        {t("ripping.resetSecureReading")}
+      </Button>
     </div>
   );
 }

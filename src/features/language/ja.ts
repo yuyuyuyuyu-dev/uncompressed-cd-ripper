@@ -30,6 +30,7 @@ export const ja: typeof en = {
     },
     agreementsRequired: "保存に必要な一致回数",
     readsAllowed: "1 トラックの最大読み取り回数",
+    resetSecureReading: "初期値に戻す",
     overwrite: {
       title: "上書きしますか？",
       body_one: "このファイルはすでにそのフォルダにあり、取り込むと置き換えられます。",

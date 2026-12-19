@@ -193,6 +193,49 @@ test("should put back the last count when the field is left with something that 
   await expect.element(page.getByLabelText("Most reads of a track")).toHaveValue(10);
 });
 
+test("should put both counts back to the defaults when they are reset", async () => {
+  // Arrange
+  const { stored } = mockBackend({ saved: { "agreements-required": 5, "reads-allowed": 20 } });
+  await render(<Ripper />);
+  await expect.element(page.getByLabelText("Most reads of a track")).toHaveValue(20);
+
+  // Act
+  await page.getByRole("button", { name: "Reset to defaults" }).click();
+
+  // Assert
+  await expect.element(page.getByLabelText("Matching reads needed to save a track")).toHaveValue(3);
+  await expect.element(page.getByLabelText("Most reads of a track")).toHaveValue(10);
+  await expect.poll(() => stored.get("agreements-required")).toBe(3);
+  await expect.poll(() => stored.get("reads-allowed")).toBe(10);
+});
+
+test("should reset a count that is still being typed in", async () => {
+  // Arrange
+  const { stored } = mockBackend({});
+  await render(<Ripper />);
+  await page.getByLabelText("Matching reads needed to save a track").fill("12");
+
+  // Act
+  await page.getByRole("button", { name: "Reset to defaults" }).click();
+
+  // Assert
+  await expect.element(page.getByLabelText("Matching reads needed to save a track")).toHaveValue(3);
+  await expect.element(page.getByLabelText("Most reads of a track")).toHaveValue(10);
+  await expect.poll(() => stored.get("agreements-required")).toBe(3);
+  await expect.poll(() => stored.get("reads-allowed")).toBe(10);
+});
+
+test("should not offer a reset while both counts are the defaults", async () => {
+  // Arrange
+  mockBackend({});
+
+  // Act
+  await render(<Ripper />);
+
+  // Assert
+  await expect.element(page.getByRole("button", { name: "Reset to defaults" })).toBeDisabled();
+});
+
 test("should rip each track with a single read when secure rip is turned off", async () => {
   // Arrange
   const { readingsAskedFor } = mockBackend({});
