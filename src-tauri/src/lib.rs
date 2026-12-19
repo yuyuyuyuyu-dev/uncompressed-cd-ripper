@@ -12,19 +12,16 @@ use std::thread;
 use tauri_specta::{collect_commands, collect_events, Builder, Event};
 
 #[tauri::command(async)]
-#[specta::specta]
 fn drives() -> Vec<String> {
     ripping::drives()
 }
 
 #[tauri::command(async)]
-#[specta::specta]
 fn eject_disc(drive: String) -> Result<(), String> {
     ripping::eject_disc(&drive)
 }
 
 #[tauri::command(async)]
-#[specta::specta]
 fn tracks(drive: String) -> Result<Vec<ripping::Track>, String> {
     Ok(ripping::tracks(
         &ripping::Drive::open(&drive)?,
@@ -33,13 +30,11 @@ fn tracks(drive: String) -> Result<Vec<ripping::Track>, String> {
 }
 
 #[tauri::command(async)]
-#[specta::specta]
 fn already_there(destination: String, tracks: Vec<ripping::TrackFile>) -> Vec<String> {
     ripping::already_there(Path::new(&destination), &tracks, &logging::Logger)
 }
 
 #[tauri::command(async)]
-#[specta::specta]
 fn look_up_disc(drive: String) -> Result<Vec<metadata::Album>, String> {
     let toc = ripping::table_of_contents(&ripping::Drive::open(&drive)?)?;
 
@@ -47,25 +42,21 @@ fn look_up_disc(drive: String) -> Result<Vec<metadata::Album>, String> {
 }
 
 #[tauri::command(async)]
-#[specta::specta]
 fn look_up_artwork(release: String) -> Result<Option<artwork::Artwork>, String> {
     artwork::look_up(&release, &artwork::Ureq, &logging::Logger)
 }
 
 #[tauri::command(async)]
-#[specta::specta]
 fn read_artwork(path: String) -> Result<artwork::Artwork, String> {
     artwork::chosen(Path::new(&path))
 }
 
 #[tauri::command(async)]
-#[specta::specta]
 fn drive_name(drive: String) -> Result<String, String> {
     Ok(ripping::Drive::open(&drive)?.hardware()?.to_string())
 }
 
 #[tauri::command(async)]
-#[specta::specta]
 fn read_offset(drive: String) -> Result<Option<i32>, String> {
     let drive = ripping::Drive::open(&drive)?;
 
@@ -77,7 +68,6 @@ fn read_offset(drive: String) -> Result<Option<i32>, String> {
 }
 
 #[tauri::command(async)]
-#[specta::specta]
 fn check_rip(
     drive: String,
     checksums: Vec<verification::Checksums>,
@@ -93,7 +83,6 @@ fn check_rip(
 }
 
 #[tauri::command(async)]
-#[specta::specta]
 fn rip_track(
     drive: String,
     track: u8,
@@ -119,25 +108,21 @@ fn rip_track(
 }
 
 #[tauri::command(async)]
-#[specta::specta]
 fn environment() -> error_report::Environment {
     error_report::Environment::current()
 }
 
 #[tauri::command]
-#[specta::specta]
 fn log_error(error: String) {
     logging::failed(&error, &logging::Logger);
 }
 
 #[tauri::command]
-#[specta::specta]
 fn breadcrumbs() -> Vec<logging::Breadcrumb> {
     logging::breadcrumbs()
 }
 
 #[tauri::command(async)]
-#[specta::specta]
 fn send_error_report(report: error_report::ErrorReport) -> Result<(), String> {
     error_report::send(&report, &error_report::Sentry::configured()?)
 }
@@ -183,7 +168,7 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::new().build())
         .invoke_handler(builder.invoke_handler())
         .setup(move |app| {
-            builder.mount_events(app);
+            builder.mount_events(app)?;
 
             let window = app.handle().clone();
 
