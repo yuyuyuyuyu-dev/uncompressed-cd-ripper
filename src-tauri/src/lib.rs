@@ -145,6 +145,10 @@ fn send_error_report(report: error_report::ErrorReport) -> Result<(), String> {
 pub fn builder() -> Builder<tauri::Wry> {
     Builder::new()
         .constant("DEFAULT_SECURE_READING", ripping::SecureReading::default())
+        .constant(
+            "FEWEST_AGREEMENTS_REQUIRED",
+            ripping::FEWEST_AGREEMENTS_REQUIRED,
+        )
         .events(collect_events![watching::DrivesChanged])
         .commands(collect_commands![
             environment,

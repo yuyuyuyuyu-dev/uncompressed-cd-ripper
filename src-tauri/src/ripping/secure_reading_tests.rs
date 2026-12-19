@@ -170,7 +170,7 @@ fn should_refuse_to_read_when_fewer_reads_are_allowed_than_have_to_agree() {
 }
 
 #[test]
-fn should_refuse_to_read_when_no_reads_have_to_agree() {
+fn should_refuse_to_read_when_only_one_read_has_to_agree() {
     // Arrange
     let disc = FakeDisc::holding(vec![reading(0); 10]);
     let encoder = FakeEncoder::default();
@@ -180,7 +180,7 @@ fn should_refuse_to_read_when_no_reads_have_to_agree() {
         &disc,
         &encoder,
         Some(SecureReading {
-            agreements_required: 0,
+            agreements_required: 1,
             reads_allowed: 4,
         }),
     );

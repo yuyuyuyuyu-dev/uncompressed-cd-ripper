@@ -180,6 +180,49 @@ test("should not step the most reads below the matching reads needed", async () 
   await expect.element(page.getByLabelText("Most reads of a track")).toHaveValue(3);
 });
 
+test("should need at least two matching reads when fewer are typed in", async () => {
+  // Arrange
+  const { stored } = mockBackend({});
+  await render(<Ripper />);
+
+  // Act
+  await page.getByLabelText("Matching reads needed to save a track").fill("1");
+  await page.getByLabelText("Most reads of a track").click();
+
+  // Assert
+  await expect.element(page.getByLabelText("Matching reads needed to save a track")).toHaveValue(2);
+  await expect.poll(() => stored.get("agreements-required")).toBe(2);
+});
+
+test("should not step the matching reads needed below two", async () => {
+  // Arrange
+  mockBackend({ saved: { "agreements-required": 2, "reads-allowed": 10 } });
+  await render(<Ripper />);
+  await expect.element(page.getByLabelText("Matching reads needed to save a track")).toHaveValue(2);
+  await page.getByLabelText("Matching reads needed to save a track").click();
+
+  // Act
+  await userEvent.keyboard("{ArrowDown}");
+
+  // Assert
+  await expect.element(page.getByLabelText("Matching reads needed to save a track")).toHaveValue(2);
+});
+
+test("should rip with two matching reads when a single one was saved last time", async () => {
+  // Arrange
+  const { readingsAskedFor } = mockBackend({
+    saved: { "agreements-required": 1, "reads-allowed": 1 },
+  });
+  await render(<Ripper />);
+  await expect.element(page.getByLabelText("Most reads of a track")).toHaveValue(2);
+
+  // Act
+  await ripTheDisc();
+
+  // Assert
+  await expect.poll(() => readingsAskedFor).toEqual([{ agreementsRequired: 2, readsAllowed: 2 }]);
+});
+
 test("should put back the last count when the field is left with something that is not a whole number", async () => {
   // Arrange
   mockBackend({});

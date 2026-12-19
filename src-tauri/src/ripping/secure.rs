@@ -7,6 +7,8 @@ use crate::logging::{self, Happening, Log};
 
 const SECTORS_BETWEEN_REPORTS: usize = 75;
 
+pub const FEWEST_AGREEMENTS_REQUIRED: u8 = 2;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct SecureReading {
@@ -24,14 +26,17 @@ impl Default for SecureReading {
 }
 
 impl SecureReading {
-    pub const SINGLE_READ: Self = Self {
+    const SINGLE_READ: Self = Self {
         agreements_required: 1,
         reads_allowed: 1,
     };
 
     fn checked(self) -> Result<Self, String> {
-        if self.agreements_required == 0 {
-            return Err("a track cannot be saved without any reads agreeing on it".to_owned());
+        if self.agreements_required < FEWEST_AGREEMENTS_REQUIRED {
+            return Err(format!(
+                "a secure rip needs at least {FEWEST_AGREEMENTS_REQUIRED} reads to agree, not {}",
+                self.agreements_required
+            ));
         }
 
         if self.reads_allowed < self.agreements_required {
@@ -92,11 +97,14 @@ pub fn samples(
     disc: &impl Disc,
     number: u8,
     offset: i32,
-    reading: SecureReading,
+    secure_reading: Option<SecureReading>,
     log: &impl Log,
     mut progress: impl FnMut(TrackProgress),
 ) -> Result<Vec<i32>, String> {
-    let reading = reading.checked()?;
+    let reading = match secure_reading {
+        Some(reading) => reading.checked()?,
+        None => SecureReading::SINGLE_READ,
+    };
     let required = reading.agreements_required;
     let mut sectors: Vec<Votes> = Vec::new();
     let mut matched = 0;

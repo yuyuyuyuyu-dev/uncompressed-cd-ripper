@@ -1,12 +1,10 @@
 import { useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { DEFAULT_SECURE_READING, type SecureReading } from "@/bindings";
+import { DEFAULT_SECURE_READING, FEWEST_AGREEMENTS_REQUIRED, type SecureReading } from "@/bindings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import "../language/i18n";
 import { saveSecureReading, savedSecureReading } from "./settings";
-
-const FEWEST = 1;
 
 const MOST = 255;
 
@@ -23,7 +21,7 @@ function wholeNumberIn(typed: string) {
     return undefined;
   }
 
-  return Math.min(MOST, Math.max(FEWEST, number));
+  return Math.min(MOST, Math.max(FEWEST_AGREEMENTS_REQUIRED, number));
 }
 
 export function SecureReadingCounts({ reading, onReading, disabled }: Props) {
@@ -92,7 +90,7 @@ export function SecureReadingCounts({ reading, onReading, disabled }: Props) {
           className="w-20"
           type="number"
           inputMode="numeric"
-          min={FEWEST}
+          min={FEWEST_AGREEMENTS_REQUIRED}
           max={MOST}
           value={typedAgreements}
           onChange={(event) => setTypedAgreements(event.target.value)}

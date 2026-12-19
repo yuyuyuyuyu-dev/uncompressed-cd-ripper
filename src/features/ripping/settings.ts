@@ -1,5 +1,5 @@
 import { load } from "@tauri-apps/plugin-store";
-import { DEFAULT_SECURE_READING, type SecureReading } from "@/bindings";
+import { DEFAULT_SECURE_READING, FEWEST_AGREEMENTS_REQUIRED, type SecureReading } from "@/bindings";
 
 const SETTINGS = "settings.json";
 
@@ -10,13 +10,16 @@ const READS_ALLOWED = "reads-allowed";
 export async function savedSecureReading(): Promise<SecureReading> {
   const settings = await load(SETTINGS);
 
-  return {
-    agreementsRequired:
-      (await settings.get<number>(AGREEMENTS_REQUIRED)) ??
-      DEFAULT_SECURE_READING.agreementsRequired,
-    readsAllowed:
-      (await settings.get<number>(READS_ALLOWED)) ?? DEFAULT_SECURE_READING.readsAllowed,
-  };
+  const agreementsRequired = Math.max(
+    (await settings.get<number>(AGREEMENTS_REQUIRED)) ?? DEFAULT_SECURE_READING.agreementsRequired,
+    FEWEST_AGREEMENTS_REQUIRED,
+  );
+  const readsAllowed = Math.max(
+    (await settings.get<number>(READS_ALLOWED)) ?? DEFAULT_SECURE_READING.readsAllowed,
+    agreementsRequired,
+  );
+
+  return { agreementsRequired, readsAllowed };
 }
 
 export async function saveSecureReading(reading: SecureReading) {
