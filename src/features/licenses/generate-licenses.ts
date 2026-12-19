@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { build, type Rollup } from "vite";
+import { build, preprocessCSS, type ResolvedConfig } from "vite";
 import type { DependencyLicense } from "./dependency-licenses";
 
 const HERE = import.meta.dirname;
@@ -54,6 +54,16 @@ function packagesBehind(files: readonly string[]) {
   return [...packages.values()];
 }
 
+async function filesImportedByStyles(modules: readonly string[], config: ResolvedConfig) {
+  const imported = await Promise.all(
+    modules
+      .filter((module) => module.endsWith(".css"))
+      .map((style) => preprocessCSS(readFileSync(style, "utf8"), style, config)),
+  );
+
+  return imported.flatMap(({ deps }) => [...(deps ?? [])]);
+}
+
 async function bundled() {
   let files: readonly string[] = [];
 
@@ -64,8 +74,13 @@ async function bundled() {
     plugins: [
       {
         name: "collect-licenses",
-        generateBundle(this: Rollup.PluginContext) {
-          files = this.getWatchFiles();
+        async generateBundle() {
+          const modules = [...this.getModuleIds()];
+
+          files = [
+            ...modules,
+            ...(await filesImportedByStyles(modules, this.environment.getTopLevelConfig())),
+          ];
         },
       },
     ],
