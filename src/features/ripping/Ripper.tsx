@@ -9,11 +9,11 @@ import { Eject } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  AGREEMENTS_REQUIRED,
   type Checksums,
   commands,
+  DEFAULT_SECURE_READING,
   events,
-  READS_ALLOWED,
+  type SecureReading,
   type Track,
   type TrackProgress,
   type Verdict,
@@ -33,6 +33,7 @@ import i18next from "../language/i18n";
 import { DiscMetadata } from "../metadata/DiscMetadata";
 import { fileTitle, NOTHING, tagsFor } from "../metadata/metadata";
 import { Verification } from "../verification/Verification";
+import { SecureRip } from "./SecureRip";
 
 type Reading = {
   track: Track;
@@ -62,6 +63,8 @@ export function Ripper() {
   const [offset, setOffset] = useState<number>();
   const [checking, setChecking] = useState(false);
   const [verdicts, setVerdicts] = useState<Verdict[]>();
+  const [secureRip, setSecureRip] = useState(true);
+  const [secureReading, setSecureReading] = useState<SecureReading>(DEFAULT_SECURE_READING);
   const [lastDrive, setLastDrive] = useState(drive);
   const { t } = useTranslation();
 
@@ -128,6 +131,7 @@ export function Ripper() {
             destination,
             tagsFor(metadata, track.number),
             offset ?? 0,
+            secureRip ? secureReading : null,
             progress,
           ),
         );
@@ -248,6 +252,14 @@ export function Ripper() {
         disabled={busy}
       />
 
+      <SecureRip
+        on={secureRip}
+        onOn={setSecureRip}
+        reading={secureReading}
+        onReading={setSecureReading}
+        disabled={busy}
+      />
+
       <div className="flex items-center gap-3">
         <Button
           onClick={start}
@@ -261,21 +273,27 @@ export function Ripper() {
         <div className="flex flex-col gap-1.5">
           <Progress value={Math.min(100, (reading.sectors / reading.track.sectors) * 100)}>
             <ProgressLabel>
-              {t("ripping.progress", {
-                number: String(reading.track.number).padStart(2, "0"),
-                read: reading.read,
-                max: READS_ALLOWED,
-              })}
+              {secureRip
+                ? t("ripping.progress", {
+                    number: String(reading.track.number).padStart(2, "0"),
+                    read: reading.read,
+                    max: secureReading.readsAllowed,
+                  })
+                : t("ripping.progressOnce", {
+                    number: String(reading.track.number).padStart(2, "0"),
+                  })}
             </ProgressLabel>
             <ProgressValue />
           </Progress>
 
-          <p className="text-muted-foreground text-sm">
-            {t("ripping.agreement", {
-              required: AGREEMENTS_REQUIRED,
-              remaining: AGREEMENTS_REQUIRED - reading.matched,
-            })}
-          </p>
+          {secureRip && (
+            <p className="text-muted-foreground text-sm">
+              {t("ripping.agreement", {
+                required: secureReading.agreementsRequired,
+                remaining: secureReading.agreementsRequired - reading.matched,
+              })}
+            </p>
+          )}
         </div>
       )}
 
