@@ -418,8 +418,6 @@ jobs:
             "$node_bin/corepack" install
             pnpm install --frozen-lockfile
             pnpm exec playwright install --with-deps chromium
-            mkdir -p /root/.local/share/vitest
-            cat /proc/sys/kernel/random/uuid > /root/.local/share/vitest/.vitest-secret-token
             curl --proto '=https' --tlsv1.2 --silent --show-error --fail https://sh.rustup.rs \
               | sh -s -- -y --no-modify-path --default-toolchain none
             export PATH="$HOME/.cargo/bin:$PATH"
@@ -436,5 +434,6 @@ jobs:
             cargo test --all-features
           allowlist: |
             /root/.cache/ms-playwright/*
+            /root/.local/share/vitest/.vitest-secret-token
             /var/cache/fontconfig/*
             /root/.cargo/.global-cache
