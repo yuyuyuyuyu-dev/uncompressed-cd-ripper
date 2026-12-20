@@ -82,3 +82,20 @@ test("should keep the support menu on the licenses screen", async () => {
   await expect.element(support.getByRole("menuitem", { name: "GitHub Sponsors" })).toBeVisible();
   await expect.element(support.getByRole("menuitem", { name: "Ko-fi" })).toBeVisible();
 });
+
+test("should tell what each way to support is good for in the menu", async () => {
+  // Arrange
+  mockBackend();
+  await render(<App />);
+
+  // Act
+  await page.getByRole("button", { name: SUPPORT_MENU }).click();
+
+  // Assert
+  await expect
+    .element(page.getByRole("menuitem", { name: "Ko-fi" }))
+    .toHaveAccessibleDescription("Easy support, no account needed");
+  await expect
+    .element(page.getByRole("menuitem", { name: "GitHub Sponsors" }))
+    .toHaveAccessibleDescription("Get your icon on the developer's GitHub profile");
+});
