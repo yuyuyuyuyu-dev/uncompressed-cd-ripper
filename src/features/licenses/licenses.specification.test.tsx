@@ -50,8 +50,10 @@ test("should show dependency licenses and go back", async () => {
   await page.getByRole("button", { name: "Licenses" }).click();
 
   // Assert
-  await expect.element(entryFor(/^react \d/)).toHaveTextContent("MIT License");
-  await expect.element(entryFor(/^libcdio-sys \d/)).toHaveTextContent("GNU GENERAL PUBLIC LICENSE");
+  await expect.element(entryFor(/^react \d/)).toMatchTextContent("MIT License");
+  await expect
+    .element(entryFor(/^libcdio-sys \d/))
+    .toMatchTextContent("GNU GENERAL PUBLIC LICENSE");
 
   // Act
   await page.getByRole("button", { name: "Back" }).click();
