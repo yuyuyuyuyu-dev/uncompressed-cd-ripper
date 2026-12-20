@@ -413,6 +413,7 @@ jobs:
               | bash -s -- --skip-setup
             node --version
             node_bin="$(dirname "$(volta which node)")"
+            "$node_bin/npm" install --global corepack
             "$node_bin/corepack" enable --install-directory "$VOLTA_HOME/bin"
             "$node_bin/corepack" install
             pnpm install --frozen-lockfile
@@ -433,5 +434,6 @@ jobs:
             cargo test --all-features
           allowlist: |
             /root/.cache/ms-playwright/*
+            /root/.local/share/vitest/.vitest-secret-token
             /var/cache/fontconfig/*
             /root/.cargo/.global-cache
