@@ -65,7 +65,7 @@ test("should list the links under the support sentence in the menu", async () =>
   // Assert
   const support = page.getByRole("group", { name: SUPPORT_SENTENCE });
   await expect.element(support.getByRole("menuitem", { name: "GitHub Sponsors" })).toBeVisible();
-  await expect.element(support.getByRole("menuitem", { name: "Buy Me a Coffee" })).toBeVisible();
+  await expect.element(support.getByRole("menuitem", { name: "Ko-fi" })).toBeVisible();
 });
 
 test("should keep the support menu on the licenses screen", async () => {
@@ -80,5 +80,5 @@ test("should keep the support menu on the licenses screen", async () => {
   // Assert
   const support = page.getByRole("group", { name: SUPPORT_SENTENCE });
   await expect.element(support.getByRole("menuitem", { name: "GitHub Sponsors" })).toBeVisible();
-  await expect.element(support.getByRole("menuitem", { name: "Buy Me a Coffee" })).toBeVisible();
+  await expect.element(support.getByRole("menuitem", { name: "Ko-fi" })).toBeVisible();
 });

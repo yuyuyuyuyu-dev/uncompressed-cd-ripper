@@ -13,7 +13,7 @@ import {
 
 const GITHUB_SPONSORS = "https://github.com/sponsors/yuyuyuyuyu-dev";
 
-const BUY_ME_A_COFFEE = "https://buymeacoffee.com/yuyuyuyuyu_dev";
+const KO_FI = "https://ko-fi.com/yuyuyuyuyu_dev";
 
 export function Sponsorship() {
   const { t } = useTranslation();
@@ -37,8 +37,8 @@ export function Sponsorship() {
             GitHub Sponsors
             <ExternalLink aria-hidden className="ml-auto text-muted-foreground" />
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => openUrl(BUY_ME_A_COFFEE)}>
-            Buy Me a Coffee
+          <DropdownMenuItem onClick={() => openUrl(KO_FI)}>
+            Ko-fi
             <ExternalLink aria-hidden className="ml-auto text-muted-foreground" />
           </DropdownMenuItem>
         </DropdownMenuGroup>

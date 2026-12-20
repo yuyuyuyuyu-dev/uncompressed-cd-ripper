@@ -58,15 +58,15 @@ test("should open GitHub Sponsors in the browser", async () => {
   await expect.poll(() => openedUrls).toEqual(["https://github.com/sponsors/yuyuyuyuyu-dev"]);
 });
 
-test("should open Buy Me a Coffee in the browser", async () => {
+test("should open Ko-fi in the browser", async () => {
   // Arrange
   const openedUrls = mockBackend();
   await render(<App />);
 
   // Act
   await page.getByRole("button", { name: "Support development" }).click();
-  await page.getByRole("menuitem", { name: "Buy Me a Coffee" }).click();
+  await page.getByRole("menuitem", { name: "Ko-fi" }).click();
 
   // Assert
-  await expect.poll(() => openedUrls).toEqual(["https://buymeacoffee.com/yuyuyuyuyu_dev"]);
+  await expect.poll(() => openedUrls).toEqual(["https://ko-fi.com/yuyuyuyuyu_dev"]);
 });
