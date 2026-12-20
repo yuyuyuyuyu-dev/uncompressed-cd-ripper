@@ -226,7 +226,7 @@ jobs:
 
   disc-writes:
     name: should not write to a disc
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -264,7 +264,7 @@ jobs:
 
   disc-insertion:
     name: should detect disc insertion automatically
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -299,7 +299,7 @@ jobs:
 
   disc-removal:
     name: should detect disc removal automatically
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -334,7 +334,7 @@ jobs:
 
   eject:
     name: should eject the disc when asked to
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
