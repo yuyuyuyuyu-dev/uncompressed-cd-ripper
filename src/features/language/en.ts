@@ -79,6 +79,8 @@ export const en = {
   sponsorship: {
     menu: "Support development",
     label: "If this app helps you, you can support the developer.",
+    koFiBenefit: "Easy support, no account needed",
+    gitHubSponsorsBenefit: "Get your icon on the developer's GitHub profile",
   },
   errorReport: {
     details: "Details",

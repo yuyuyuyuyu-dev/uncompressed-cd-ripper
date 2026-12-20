@@ -81,6 +81,8 @@ export const ja: typeof en = {
   sponsorship: {
     menu: "開発を支援",
     label: "このアプリが役に立ったら、開発者を支援できます。",
+    koFiBenefit: "アカウント不要で手軽に支援",
+    gitHubSponsorsBenefit: "開発者のGitHubプロフィールにアイコンを掲載",
   },
   errorReport: {
     details: "詳細",
