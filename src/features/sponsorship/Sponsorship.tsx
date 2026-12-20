@@ -1,6 +1,7 @@
+import { HeartIcon } from "@primer/octicons-react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { ChevronUp, ExternalLink, Heart } from "lucide-react";
-import { useId } from "react";
+import { type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,6 +12,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import koFiLogo from "./ko-fi-logo.png";
 
 const KO_FI = "https://ko-fi.com/yuyuyuyuyu_dev";
 
@@ -29,13 +31,19 @@ export function Sponsorship() {
         <ChevronUp aria-hidden />
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent side="top" align="end" className="w-80">
+      <DropdownMenuContent side="top" align="end" className="w-88">
         <DropdownMenuGroup>
           <DropdownMenuLabel className="pb-2 font-normal leading-normal">
             {t("sponsorship.label")}
           </DropdownMenuLabel>
-          <SupportLink name="Ko-fi" benefit={t("sponsorship.koFiBenefit")} url={KO_FI} />
           <SupportLink
+            icon={<img src={koFiLogo} alt="" className="size-5 shrink-0 object-contain" />}
+            name="Ko-fi"
+            benefit={t("sponsorship.koFiBenefit")}
+            url={KO_FI}
+          />
+          <SupportLink
+            icon={<HeartIcon className="size-5 text-[#bf3989]! dark:text-[#db61a2]!" />}
             name="GitHub Sponsors"
             benefit={t("sponsorship.gitHubSponsorsBenefit")}
             url={GITHUB_SPONSORS}
@@ -46,7 +54,17 @@ export function Sponsorship() {
   );
 }
 
-function SupportLink({ name, benefit, url }: { name: string; benefit: string; url: string }) {
+function SupportLink({
+  icon,
+  name,
+  benefit,
+  url,
+}: {
+  icon: ReactNode;
+  name: string;
+  benefit: string;
+  url: string;
+}) {
   const nameId = useId();
   const benefitId = useId();
 
@@ -54,8 +72,10 @@ function SupportLink({ name, benefit, url }: { name: string; benefit: string; ur
     <DropdownMenuItem
       aria-labelledby={nameId}
       aria-describedby={benefitId}
+      className="gap-2.5"
       onClick={() => openUrl(url)}
     >
+      {icon}
       <span className="flex flex-col">
         <span id={nameId}>{name}</span>
         <span id={benefitId} className="text-muted-foreground text-xs">
