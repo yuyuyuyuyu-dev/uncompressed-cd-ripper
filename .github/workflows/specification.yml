@@ -226,7 +226,7 @@ jobs:
 
   disc-writes:
     name: should not write to a disc
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -264,7 +264,7 @@ jobs:
 
   disc-insertion:
     name: should detect disc insertion automatically
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -299,7 +299,7 @@ jobs:
 
   disc-removal:
     name: should detect disc removal automatically
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -334,7 +334,7 @@ jobs:
 
   eject:
     name: should eject the disc when asked to
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -413,6 +413,7 @@ jobs:
               | bash -s -- --skip-setup
             node --version
             node_bin="$(dirname "$(volta which node)")"
+            "$node_bin/npm" install --global corepack
             "$node_bin/corepack" enable --install-directory "$VOLTA_HOME/bin"
             "$node_bin/corepack" install
             pnpm install --frozen-lockfile
@@ -433,5 +434,6 @@ jobs:
             cargo test --all-features
           allowlist: |
             /root/.cache/ms-playwright/*
+            /root/.local/share/vitest/.vitest-secret-token
             /var/cache/fontconfig/*
             /root/.cargo/.global-cache
