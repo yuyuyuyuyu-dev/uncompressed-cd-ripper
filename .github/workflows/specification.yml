@@ -434,6 +434,5 @@ jobs:
             cargo test --all-features
           allowlist: |
             /root/.cache/ms-playwright/*
-            /root/.local/share/vitest/.vitest-secret-token
             /var/cache/fontconfig/*
             /root/.cargo/.global-cache
