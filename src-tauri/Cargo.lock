@@ -483,9 +483,9 @@ dependencies = [
 
 [[package]]
 name = "cdtoc"
-version = "0.17.0"
+version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72ff445046c36961000dc4657916a064a27e6fff49148eb6297607be1c66038b"
+checksum = "47bbf2defc2211d468b376dc0186ab48f0bbd2203c275c1be252ad74659b45d6"
 dependencies = [
  "dactyl",
  "sha1",
