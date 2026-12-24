@@ -1,6 +1,9 @@
 # Uncompressed CD Ripper
 
 [![CI](https://github.com/yuyuyuyuyu-dev/uncompressed-cd-ripper/actions/workflows/ci.yml/badge.svg)](https://github.com/yuyuyuyuyu-dev/uncompressed-cd-ripper/actions/workflows/ci.yml)
+[![Latest release](https://img.shields.io/github/v/release/yuyuyuyuyu-dev/uncompressed-cd-ripper)](https://github.com/yuyuyuyuyu-dev/uncompressed-cd-ripper/releases/latest)
+[![Release date](https://img.shields.io/github/release-date/yuyuyuyuyu-dev/uncompressed-cd-ripper)](https://github.com/yuyuyuyuyu-dev/uncompressed-cd-ripper/releases/latest)
+[![License](https://img.shields.io/github/license/yuyuyuyuyu-dev/uncompressed-cd-ripper)](LICENSE)
 
 This app rips CDs without compression. It also supports automatic metadata lookup, secure ripping (reading each track multiple times and comparing the results to verify the ripped data), and AccurateRip.
 
